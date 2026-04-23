@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Admin{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Dashboard Administrateur</h1>
+
+    {# Cartes de statistiques #}
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Produits</h5>
+                    <p class="card-text display-4">{{ totalProduits }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Ventes</h5>
+                    <p class="card-text display-4">{{ totalVentes }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <h5 class="card-title">Chiffre d'Affaires</h5>
+                    <p class="card-text display-4">{{ chiffreAffaires }} €</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Dernières ventes #}
+    <h2 class="mb-3">Dernières Ventes</h2>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Libellé</th>
+                <th>Client</th>
+                <th>Total</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vente in dernieresVentes %}
+                {% set totalVente = 0 %}
+                {% for vp in vente.venteProduits %}
+                    {% set totalVente = totalVente + (vp.produit.prix * vp.quantite) %}
+                {% endfor %}
+                <tr>
+                    <td>{{ vente.id }}</td>
+                    <td>{{ vente.date|date('d/m/Y H:i') }}</td>
+                    <td>{{ vente.libelle }}</td>
+                    <td>{{ vente.user.email }}</td>
+                    <td>{{ totalVente }} €</td>
+                    <td>
+                        <a href="{{ path('app_vente_show', {'id': vente.id}) }}" class="btn btn-sm btn-info">Voir</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">Aucune vente pour le moment</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {# Produits ajoutés par les utilisateurs #}
+    {% if is_granted('ROLE_ADMIN') %}
+    <h2 class="mb-3 mt-4">Produits des Utilisateurs</h2>
+    <p class="text-muted">Ces produits ont été ajoutés par les utilisateurs. En tant qu'admin, vous pouvez les supprimer.</p>
+    
+    {% if produitsUsers|length > 0 %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Titre</th>
+                        <th>Prix</th>
+                        <th>Image</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for produit in produitsUsers %}
+                        <tr>
+                            <td>{{ produit.id }}</td>
+                            <td>{{ produit.titre }}</td>
+                            <td>{{ produit.prix }} €</td>
+                            <td>
+                                {% if produit.image %}
+                                    <img src="{{ asset('images/' ~ produit.image) }}" alt="{{ produit.titre }}" style="max-width: 50px; max-height: 50px;" class="img-thumbnail">
+                                {% else %}
+                                    <span class="text-muted">Pas d'image</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="post" action="{{ path('app_produit_delete', {'id': produit.id}) }}" style="display: inline-block;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ produit.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Supprimer">
+                                        <i class="bi bi-trash"></i> Supprimer
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Aucun produit ajouté par les utilisateurs pour le moment.
+        </div>
+    {% endif %}
+
+    {# Liens rapides #}
+    <div class="mt-4">
+        <a href="{{ path('app_produit_index') }}" class="btn btn-primary">Gérer les Produits</a>
+        <a href="{{ path('app_vente_index') }}" class="btn btn-secondary">Gérer les Ventes</a>
+    </div>
+    {% endif %}
+{% endblock %}
+

@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vente index{% endblock %}
+
+{% block body %}
+    <h1>Liste librairie d'Axel boss</h1>
+
+    <table class="table">
+        <tbody>
+        {% for vente in ventes %}
+            <tr>
+                <td>{{ vente.id }}</td>
+                <td>{{ vente.libelle }}</td>
+                <td>{{ vente.date ? vente.date|date('Y-m-d H:i:s') : '' }}</td>
+                <td>
+                    <a href="{{ path('app_vente_show', {'id': vente.id}) }}">show</a>
+                    <a href="{{ path('app_vente_edit', {'id': vente.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="4">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_vente_new') }}">Create new</a>
+{% endblock %}
